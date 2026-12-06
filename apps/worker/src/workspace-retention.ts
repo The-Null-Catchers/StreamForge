@@ -38,8 +38,8 @@ export async function purgeExpiredWorkspaces(limit = 25) {
         [workspace.id],
       );
       await c.query(
-        "INSERT INTO audit_logs(workspace_id,actor_id,action,target_id) VALUES($1,'system:retention','workspace.purge_scheduled',$1)",
-        [workspace.id],
+        "INSERT INTO audit_logs(workspace_id,actor_id,action,target_id) VALUES($1,'system:retention','workspace.purge_scheduled',$2)",
+        [workspace.id, workspace.id],
       );
       purged += 1;
     }

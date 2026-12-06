@@ -40,7 +40,9 @@ test.afterAll(async () => {
     [ownerToken, owner.workspaceId, owner.workspace],
     [intruder.token, intruder.workspaceId, intruder.workspace],
   ] as const) {
-    if (token && id) await api(`/workspaces/${id}`, { token, method: "DELETE", body: { confirmation: name } });
+    if (!token || !id) continue;
+    const deleted = await api(`/workspaces/${id}`, { token, method: "DELETE", body: { confirmation: name } });
+    expect(deleted.status, `cleanup: delete workspace ${name}`).toBe(200);
   }
   await closeDb();
 });
