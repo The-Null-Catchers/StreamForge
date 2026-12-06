@@ -368,7 +368,9 @@ export default function Player({
             v.currentTime = ((e.clientX - b.left) / b.width) * v.duration;
           }
         }}
-        aria-label="Preview timeline"
+        // Mouse-only preview strip; keyboard and screen-reader users seek with
+        // the native video controls, so it is hidden from assistive tech.
+        aria-hidden="true"
       >
         {preview && (
           <span

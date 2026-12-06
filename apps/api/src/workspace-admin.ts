@@ -63,8 +63,8 @@ export async function workspaceAdminRoutes(app: FastifyInstance) {
           req.params.id,
         ]);
         await c.query(
-          "INSERT INTO audit_logs(workspace_id,actor_id,action,target_id) VALUES($1,$2,'workspace.deletion_requested',$1)",
-          [req.params.id, a.userId ?? a.keyId],
+          "INSERT INTO audit_logs(workspace_id,actor_id,action,target_id) VALUES($1,$2,'workspace.deletion_requested',$3)",
+          [req.params.id, a.userId ?? a.keyId, req.params.id],
         );
         return (
           await c.query(
@@ -133,8 +133,8 @@ export async function workspaceAdminRoutes(app: FastifyInstance) {
           [req.params.id],
         );
         await c.query(
-          "INSERT INTO audit_logs(workspace_id,actor_id,action,target_id) VALUES($1,$2,'workspace.restored',$1)",
-          [req.params.id, a.userId],
+          "INSERT INTO audit_logs(workspace_id,actor_id,action,target_id) VALUES($1,$2,'workspace.restored',$3)",
+          [req.params.id, a.userId, req.params.id],
         );
 
         return {

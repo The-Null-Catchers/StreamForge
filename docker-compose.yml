@@ -38,6 +38,9 @@ services:
     environment:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY}
       MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY}
+      # Browser direct uploads: allow exactly the web origin. MinIO's default
+      # reflects every origin. This MinIO release has no per-bucket CORS API.
+      MINIO_API_CORS_ALLOW_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
     volumes: [minio:/data]
     networks: [internal]
     restart: unless-stopped
@@ -140,6 +143,10 @@ services:
   web:
     <<: *app
     build: { context: ., dockerfile: infra/docker/Dockerfile, target: web }
+    environment:
+      # .env sets PORT=4000 for the API; Caddy proxies the dashboard to web:3000.
+      PORT: "3000"
+      NODE_ENV: production
     depends_on: [api]
   caddy:
     image: caddy:2-alpine
@@ -159,12 +166,36 @@ services:
     environment:
       TEST_API_URL: http://api:4000
       TEST_PUBLIC_URL: http://caddy
+      TEST_MAILPIT_URL: http://mailpit:8025
     restart: "no"
     depends_on:
       api: { condition: service_healthy }
       worker-media: { condition: service_started }
       worker-control: { condition: service_started }
       caddy: { condition: service_started }
+  e2e:
+    profiles: [test]
+    build: { context: ., dockerfile: infra/docker/Dockerfile, target: e2e }
+    env_file: .env
+    environment:
+      # The browser uses WEB_ORIGIN (http://localhost:8080) inside this
+      # container; global setup forwards it to Caddy on the internal network.
+      E2E_BASE_URL: http://localhost:8080
+      E2E_FORWARD: 8080=caddy:80
+      MAILPIT_URL: http://mailpit:8025
+      # Set by GitHub Actions; disables Playwright traces (tests/e2e/playwright.config.ts).
+      CI: ${CI:-}
+    shm_size: 1gb
+    init: true
+    security_opt: [no-new-privileges:true]
+    networks: [internal]
+    restart: "no"
+    depends_on:
+      api: { condition: service_healthy }
+      worker-media: { condition: service_started }
+      worker-control: { condition: service_started }
+      caddy: { condition: service_started }
+      mailpit: { condition: service_started }
   prometheus:
     image: prom/prometheus:v3.5.0
     profiles: [monitoring]
