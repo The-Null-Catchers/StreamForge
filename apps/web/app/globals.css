@@ -1,10 +1,9 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
 :root {
   --bg: #f7f8fa;
   --ink: #1d2737;
-  --muted: #77808e;
+  --muted: #646c78; /* 4.99:1 on --bg (WCAG AA) */
   --line: #e5e8ed;
-  --accent: #ef6b3f;
+  --accent: #cb4011; /* 4.91:1 with white text (WCAG AA) */
   --nav: #171f2c;
 }
 * {
@@ -15,7 +14,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    14px "DM Sans",
+    14px var(--font-dm-sans),
     sans-serif;
 }
 button,
@@ -86,7 +85,7 @@ h1,
 h2,
 h3,
 .brand {
-  font-family: "Manrope", sans-serif;
+  font-family: var(--font-manrope), sans-serif;
 }
 h1 {
   font-size: 30px;
@@ -120,6 +119,9 @@ small {
   position: sticky;
   top: 0;
   height: 100vh;
+  /* Scroll inside the panel instead of spilling the storage meters and the
+     sign-out button onto the light page (unreadable, failed contrast). */
+  overflow-y: auto;
 }
 .brand {
   display: flex;
@@ -161,7 +163,7 @@ small {
   font-size: 10px;
   letter-spacing: 1.5px;
   margin: 30px 12px 12px;
-  color: #737f92;
+  color: #7d889a;
 }
 nav {
   display: flex;
@@ -205,6 +207,9 @@ nav b {
   padding-top: 20px;
   font-size: 11px;
 }
+.sidebar small {
+  color: #7d889a; /* 4.62:1 on --nav */
+}
 .storage span {
   display: flex;
   justify-content: space-between;
@@ -225,7 +230,7 @@ nav b {
   justify-content: space-between;
   padding: 0 40px;
   font-size: 12px;
-  color: #838a96;
+  color: var(--muted);
 }
 .topbar strong {
   color: #414957;
@@ -244,7 +249,7 @@ nav b {
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 2px;
-  color: #949ba7;
+  color: var(--muted);
 }
 .page-heading {
   display: flex;
@@ -257,7 +262,7 @@ nav b {
   font-size: 12px;
 }
 .count {
-  font: 12px "DM Sans";
+  font: 12px var(--font-dm-sans), sans-serif;
   background: #e9edf1;
   padding: 4px 8px;
   border-radius: 6px;
@@ -289,7 +294,7 @@ nav b {
   color: #677183;
 }
 .stats strong {
-  font: 700 27px "Manrope";
+  font: 700 27px var(--font-manrope), sans-serif;
   letter-spacing: -1px;
 }
 .stats small {
@@ -320,7 +325,7 @@ nav b {
   align-items: center;
   gap: 8px;
   font-size: 11px;
-  color: #c75c37;
+  color: var(--accent);
 }
 .upload-symbol {
   padding: 14px;
@@ -463,7 +468,7 @@ nav b {
   gap: 3px;
   border-radius: 5px;
   background: #eef0f3;
-  color: #697383;
+  color: #626c7b;
   padding: 4px 7px;
   font-size: 9px;
   text-transform: capitalize;
@@ -471,18 +476,18 @@ nav b {
 }
 .badge.ready {
   background: #e9f6ef;
-  color: #39865d;
+  color: #347954;
 }
 .badge.processing,
 .badge.probing,
 .badge.packaging,
 .badge.queued {
   background: #fff2dc;
-  color: #a07a29;
+  color: #8a6923;
 }
 .badge.failed {
   background: #ffe9e8;
-  color: #b74b4b;
+  color: #b14747;
 }
 .badge.neutral {
   font-size: 8px;
@@ -496,7 +501,7 @@ nav b {
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 65px 20px;
-  color: #8b96a4;
+  color: var(--muted);
 }
 .empty h2 {
   color: var(--ink);
@@ -512,7 +517,7 @@ footer {
   margin-top: 36px;
   padding-top: 22px;
   font-size: 10px;
-  color: #a0a6af;
+  color: var(--muted);
 }
 .notice {
   background: #fff2e8;
@@ -882,6 +887,7 @@ code {
 .player-tools small {
   margin-left: auto;
   font-size: 9px;
+  color: #747e8b; /* 4.69:1 on the player background */
 }
 .buffering {
   position: absolute;
@@ -1007,7 +1013,7 @@ code {
   border: 0;
   background: none;
   font-size: 10px;
-  color: #7a8493;
+  color: var(--muted);
 }
 @media (min-width: 1600px) {
   .video-grid {

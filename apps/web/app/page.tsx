@@ -997,7 +997,7 @@ export default function Dashboard() {
                     placeholder="Label, e.g. العربية"
                     required
                   />
-                  <input name="file" type="file" accept=".srt,.vtt" required />
+                  <input name="file" type="file" accept=".srt,.vtt" required aria-label="Subtitle file (SRT or WebVTT)" />
                   <button>Upload subtitles</button>
                 </form>
               </section>
@@ -1027,7 +1027,7 @@ export default function Dashboard() {
                     }
                   }}
                 >
-                  <select name="language" defaultValue="auto">
+                  <select name="language" defaultValue="auto" aria-label="Transcription language">
                     <option value="auto">Auto detect</option>
                     <option value="ar">Arabic</option>
                     <option value="en">English</option>
@@ -1084,13 +1084,13 @@ export default function Dashboard() {
                     }
                   }}
                 >
-                  <select name="kind" defaultValue="all">
+                  <select name="kind" defaultValue="all" aria-label="Suggestion type">
                     <option value="all">All suggestions</option>
                     <option value="summary">Summary</option>
                     <option value="metadata">Title, description & tags</option>
                     <option value="chapters">Chapters</option>
                   </select>
-                  <select name="language" defaultValue="auto">
+                  <select name="language" defaultValue="auto" aria-label="Transcript language">
                     <option value="auto">Transcript language</option>
                     <option value="ar">Arabic</option>
                     <option value="en">English</option>
@@ -1405,7 +1405,7 @@ export default function Dashboard() {
                     }
                   }}
                 >
-                  <select name="sourceVideoId" required defaultValue="">
+                  <select name="sourceVideoId" required defaultValue="" aria-label="Replacement video">
                     <option value="" disabled>
                       Choose a processed replacement video
                     </option>

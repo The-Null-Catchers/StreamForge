@@ -36,6 +36,7 @@ export default function UploadPage() {
   const [state, setState] = useState("");
   const [speed, setSpeed] = useState("");
   const [pct, setPct] = useState(0);
+  const [resumeNote, setResumeNote] = useState("");
   const [uploading, setUploading] = useState(false);
   const abort = useRef<AbortController | null>(null);
 
@@ -61,6 +62,7 @@ export default function UploadPage() {
     abort.current = new AbortController();
     setUploading(true);
     setSpeed("");
+    setResumeNote("");
     try {
       const runUpload = mode === "direct" ? uploadDirect : upload;
       await runUpload(
@@ -80,10 +82,13 @@ export default function UploadPage() {
                 (uploadSession.uploadedBytes / uploadSession.totalSize) * 100,
               ),
             );
-            setState(
+            // Kept separately so later progress updates do not replace it.
+            const done = Math.floor(uploadSession.uploadedBytes / uploadSession.chunkSize);
+            const total = Math.ceil(uploadSession.totalSize / uploadSession.chunkSize);
+            setResumeNote(
               mode === "direct"
-                ? "Existing direct upload found. Resuming completed storage parts."
-                : "Existing upload found. Resuming confirmed API chunks.",
+                ? `Resumed an existing direct upload: ${done} of ${total} parts were already in storage and are not sent again.`
+                : "Resumed an existing upload: confirmed API chunks are not sent again.",
             );
           }
         },
@@ -171,21 +176,28 @@ export default function UploadPage() {
             </p>
           ))}
 
-        <input
-          type="file"
-          accept="video/*"
-          disabled={uploading}
-          onChange={(event) => {
-            setFile(event.target.files?.[0] ?? null);
-            setPct(0);
-            setSpeed("");
-            setState("");
-          }}
-        />
+        <label>
+          Source video
+          <input
+            type="file"
+            accept="video/*"
+            disabled={uploading}
+            onChange={(event) => {
+              setFile(event.target.files?.[0] ?? null);
+              setPct(0);
+              setSpeed("");
+              setState("");
+              setResumeNote("");
+            }}
+          />
+        </label>
 
         {file && <p>{file.name} · {(file.size / 1024 ** 2).toFixed(1)} MiB</p>}
-        <progress value={pct} max={100} />
-        {(state || speed) && <p>{state}{speed ? ` · ${speed}` : ""}</p>}
+        <progress value={pct} max={100} aria-label="Upload progress" />
+        <div role="status" aria-live="polite">
+          {resumeNote && <p>{resumeNote}</p>}
+          {(state || speed) && <p>{state}{speed ? ` · ${speed}` : ""}</p>}
+        </div>
 
         <div className="upload-actions">
           <button className="primary" disabled={!file || uploading} onClick={start}>
