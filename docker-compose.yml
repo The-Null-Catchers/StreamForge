@@ -38,6 +38,9 @@ services:
     environment:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY}
       MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY}
+      # Browser direct uploads: allow exactly the web origin. MinIO's default
+      # reflects every origin. This MinIO release has no per-bucket CORS API.
+      MINIO_API_CORS_ALLOW_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
     volumes: [minio:/data]
     networks: [internal]
     restart: unless-stopped
@@ -140,6 +143,10 @@ services:
   web:
     <<: *app
     build: { context: ., dockerfile: infra/docker/Dockerfile, target: web }
+    environment:
+      # .env sets PORT=4000 for the API; Caddy proxies the dashboard to web:3000.
+      PORT: "3000"
+      NODE_ENV: production
     depends_on: [api]
   caddy:
     image: caddy:2-alpine
