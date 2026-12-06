@@ -183,6 +183,8 @@ services:
       E2E_BASE_URL: http://localhost:8080
       E2E_FORWARD: 8080=caddy:80
       MAILPIT_URL: http://mailpit:8025
+      # Set by GitHub Actions; disables Playwright traces (tests/e2e/playwright.config.ts).
+      CI: ${CI:-}
     shm_size: 1gb
     init: true
     security_opt: [no-new-privileges:true]

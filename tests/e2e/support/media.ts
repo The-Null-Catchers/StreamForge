@@ -17,7 +17,10 @@ function run(command: string, args: string[]) {
     child.stderr.on("data", (b) => (err += b));
     child.on("error", reject);
     child.on("close", (code) =>
-      code === 0 ? resolve(out) : reject(Error(`${command} exited ${code}: ${err}`)),
+      code === 0
+        ? resolve(out)
+        : // stderr can echo signed input URLs; drop query strings.
+          reject(Error(`${command} exited ${code}: ${err.replace(/(https?:\/\/[^\s?]+)\?\S*/g, "$1?…")}`)),
     );
   });
 }

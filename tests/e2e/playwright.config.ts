@@ -25,7 +25,10 @@ export default defineConfig({
   ],
   use: {
     baseURL: BASE_URL,
-    trace: "retain-on-failure",
+    // Traces record full network traffic (bearer tokens, playback tokens,
+    // presigned storage URLs). Never produce them in CI, where results are
+    // uploaded as a public artifact; keep them for local debugging.
+    trace: process.env.CI ? "off" : "retain-on-failure",
     screenshot: "only-on-failure",
     video: "off",
     actionTimeout: 15_000,

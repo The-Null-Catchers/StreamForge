@@ -73,7 +73,9 @@ test("registration requires the emailed verification link before login", async (
   // Open the link from the real email delivered to Mailpit.
   const link = await verificationLink(owner.email);
   expect(new URL(link).origin, "verification link points at the web origin").toBe(new URL(BASE_URL).origin);
-  await page.goto(link);
+  // Navigate from page script: page.goto(link) would record the tokenized URL
+  // as a report step title.
+  await page.evaluate((href) => window.location.assign(href), link);
   await expect(page.getByRole("status")).toContainText("Email verified. You can sign in.");
   await expect(page).toHaveURL(`${BASE_URL}/`); // the token is removed from the address bar
 
@@ -290,10 +292,12 @@ test("signed HLS renditions are complete and play in the browser with the source
   expect(master.headers.get("cache-control")).toBe("private, no-store");
   const variants = (await master.text()).split("\n").filter((line) => line && !line.startsWith("#"));
   const { body: video } = await api(`/videos/${videoId}`, { token: ownerToken });
-  expect(variants).toHaveLength(video.renditions.length);
+  // Assert on counts and booleans: printing a signed URL in a failure message
+  // would put its token in the report.
+  expect(variants.length).toBe(video.renditions.length);
 
   for (const variant of variants) {
-    expect(variant, "nested playlist URIs carry the playback token").toContain("?token=");
+    expect(variant.includes("?token="), "nested playlist URIs carry the playback token").toBe(true);
     const variantUrl = new URL(variant, playback.body.url);
     const playlist = await fetch(variantUrl);
     expect(playlist.status).toBe(200);

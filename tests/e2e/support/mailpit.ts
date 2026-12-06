@@ -26,6 +26,7 @@ export async function verificationLink(email: string) {
   const response = await fetch(`${MAILPIT_URL}/api/v1/message/${message!.ID}`);
   const { Text } = (await response.json()) as { Text: string };
   const link = /(https?:\/\/[^\s]+\/\?verify=[A-Za-z0-9_-]+)/.exec(Text)?.[1];
-  if (!link) throw Error(`No verification link in email body: ${Text}`);
+  if (!link)
+    throw Error(`No verification link in email body: ${Text.replace(/([?&](verify|reset|invite)=)[^\s&]+/g, "$1…")}`);
   return link;
 }

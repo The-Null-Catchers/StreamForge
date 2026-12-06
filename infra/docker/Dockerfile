@@ -30,5 +30,7 @@ WORKDIR /app
 COPY --from=base --chown=pwuser:pwuser /app /app
 RUN mkdir -p /app/e2e-results && chown pwuser:pwuser /app/e2e-results
 USER pwuser
-ENV CI=1 E2E_RESULTS_DIR=/app/e2e-results E2E_FIXTURE_DIR=/tmp/streamforge-e2e
+# CI is passed in from the environment (docker-compose.yml), not baked in, so
+# local runs keep failure traces and CI runs do not produce them.
+ENV E2E_RESULTS_DIR=/app/e2e-results E2E_FIXTURE_DIR=/tmp/streamforge-e2e
 CMD ["npx","playwright","test","-c","tests/e2e"]

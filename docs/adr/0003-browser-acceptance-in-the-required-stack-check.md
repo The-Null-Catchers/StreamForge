@@ -20,9 +20,10 @@ teardown, against the same Compose stack:
 2. Run the integration suite.
 3. Run `docker compose run --name streamforge-e2e e2e`.
 4. Check that migrations are repeatable.
-5. Always: copy `e2e-results/` (HTML report, traces, screenshots, axe
-   results) out of the runner container and upload it as a workflow
-   artifact; print service logs.
+5. Always: copy `e2e-results/` (HTML report, JSON results, failure
+   screenshots, redacted browser logs, axe results) out of the runner
+   container, scan it with `tests/e2e/scan-artifacts.py`, and upload it as
+   a workflow artifact only if the scan passes; print service logs.
 6. Always: `docker compose down -v`.
 
 A failure at any step fails `stack`. The job's timeout stays bounded.
@@ -41,8 +42,14 @@ A failure at any step fails `stack`. The job's timeout stays bounded.
   journey (upload, transcode, playback). The measured duration is in the
   pull request's CI run.
 - A flaky browser test now blocks merges. The suite avoids fixed sleeps,
-  uses bounded polling, and records traces on failure so a failure can be
-  diagnosed rather than retried blindly. `retries` is 0.
+  uses bounded polling, and keeps failure screenshots, redacted browser
+  logs and axe results so a failure can be diagnosed rather than retried
+  blindly. `retries` is 0.
+- The artifact is public on this repository, so CI does not record
+  Playwright traces: a trace captures every request, including bearer and
+  playback tokens and presigned storage URLs. Traces stay on for local runs
+  (`CI` unset). The scan step fails the job, instead of uploading, if it
+  finds a trace, HAR, video, archive or token pattern in the results.
 
 ## References
 

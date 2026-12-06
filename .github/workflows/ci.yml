@@ -63,8 +63,15 @@ jobs:
       - name: Collect browser acceptance results
         if: always()
         run: docker cp streamforge-e2e:/app/e2e-results ./e2e-results || true
-      - name: Upload browser acceptance results
+      # The artifact is public. Traces are disabled in CI (CI=true), and this
+      # gate fails the job instead of uploading if any trace, HAR, video or
+      # token pattern is found.
+      - name: Scan browser acceptance results for secrets
+        id: scan_e2e
         if: always()
+        run: python3 tests/e2e/scan-artifacts.py e2e-results
+      - name: Upload browser acceptance results
+        if: always() && steps.scan_e2e.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: e2e-results
