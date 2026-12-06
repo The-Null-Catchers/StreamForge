@@ -7,3 +7,4 @@ coverage/
 .dart_tool/
 build/
 *.tsbuildinfo
+e2e-results/

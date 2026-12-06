@@ -34,7 +34,7 @@ jobs:
       - run: npm run sdk:pack
   stack:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - run: cp .env.example .env
@@ -53,11 +53,29 @@ jobs:
           docker compose ps
           exit 1
       - run: docker compose run --rm --no-deps integration
+      - name: Build browser acceptance runner
+        run: docker compose --profile test build e2e
+      - name: Browser acceptance (Playwright, real stack)
+        timeout-minutes: 15
+        run: docker compose run --name streamforge-e2e --no-deps e2e
       - name: Validate migrations are repeatable
         run: docker compose run --rm migrate
+      - name: Collect browser acceptance results
+        if: always()
+        run: docker cp streamforge-e2e:/app/e2e-results ./e2e-results || true
+      - name: Upload browser acceptance results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: e2e-results
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Logs
         if: always()
         run: docker compose logs --no-color --tail=200
       - name: Teardown
         if: always()
-        run: docker compose down -v
+        run: |
+          docker rm -f streamforge-e2e || true
+          docker compose down -v

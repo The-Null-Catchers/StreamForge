@@ -166,12 +166,34 @@ services:
     environment:
       TEST_API_URL: http://api:4000
       TEST_PUBLIC_URL: http://caddy
+      TEST_MAILPIT_URL: http://mailpit:8025
     restart: "no"
     depends_on:
       api: { condition: service_healthy }
       worker-media: { condition: service_started }
       worker-control: { condition: service_started }
       caddy: { condition: service_started }
+  e2e:
+    profiles: [test]
+    build: { context: ., dockerfile: infra/docker/Dockerfile, target: e2e }
+    env_file: .env
+    environment:
+      # The browser uses WEB_ORIGIN (http://localhost:8080) inside this
+      # container; global setup forwards it to Caddy on the internal network.
+      E2E_BASE_URL: http://localhost:8080
+      E2E_FORWARD: 8080=caddy:80
+      MAILPIT_URL: http://mailpit:8025
+    shm_size: 1gb
+    init: true
+    security_opt: [no-new-privileges:true]
+    networks: [internal]
+    restart: "no"
+    depends_on:
+      api: { condition: service_healthy }
+      worker-media: { condition: service_started }
+      worker-control: { condition: service_started }
+      caddy: { condition: service_started }
+      mailpit: { condition: service_started }
   prometheus:
     image: prom/prometheus:v3.5.0
     profiles: [monitoring]

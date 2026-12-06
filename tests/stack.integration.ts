@@ -31,6 +31,22 @@ async function request(
   });
   return { status: r.status, body: await r.json() };
 }
+const mailpit = process.env.TEST_MAILPIT_URL ?? "http://localhost:8025";
+async function mailedVerificationToken(email: string) {
+  const query = encodeURIComponent(`to:"${email}" subject:"Verify your StreamForge email"`);
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const search = await (await fetch(`${mailpit}/api/v1/search?query=${query}`)).json();
+    const id = search.messages?.[0]?.ID;
+    if (id) {
+      const message = await (await fetch(`${mailpit}/api/v1/message/${id}`)).json();
+      const token = /\/\?verify=([A-Za-z0-9_-]+)/.exec(message.Text)?.[1];
+      assert.ok(token, `verification link missing from: ${message.Text}`);
+      return token;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw Error(`No verification email for ${email} within 30 s`);
+}
 after(async () => {
   await db.end();
 });
@@ -49,10 +65,12 @@ test(
       (await request("/api/v1/auth/login", "POST", { email, password })).status,
       403,
     );
-    // Test-only verification setup: real verification email is sent to the local Mailpit service.
-    await db.query("UPDATE users SET email_verified=true WHERE email=$1", [
-      email,
-    ]);
+    // Verify through the real email the API sent to Mailpit (no database shortcut).
+    const verifyToken = await mailedVerificationToken(email);
+    assert.equal(
+      (await request("/api/v1/auth/verify", "POST", { token: verifyToken })).status,
+      200,
+    );
     const login = await request("/api/v1/auth/login", "POST", {
       email,
       password,
