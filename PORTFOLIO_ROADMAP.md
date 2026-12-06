@@ -52,6 +52,7 @@ Branch `claude/streamforge-browser-e2e` adds the browser acceptance suite to the
 - Direct upload was blocked by `connect-src`, and on plain HTTP `upgrade-insecure-requests` rewrote storage URLs to HTTPS.
 - Development MinIO reflected any origin for CORS.
 - Contrast and missing-label accessibility failures.
+- Owner workspace deletion, restore and retention purge always failed (500): their audit insert bound one parameter to a `uuid` and a `text` column.
 
 Still open: S3/R2 provider verification, an external HTTPS webhook receiver, a recording, screenshots, reproduction by another person, and licensing.
 
