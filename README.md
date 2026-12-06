@@ -20,7 +20,7 @@ docker compose up -d --build
 - Dashboard: http://localhost:8080
 - Development email inbox: http://localhost:8025
 - Create an account, verify the Mailpit email, sign in, and create a workspace.
-- Upload an MP4, MOV, WebM, or MKV. Pause and resume, or reload and select the same file to resume its server session.
+- Upload an MP4, MOV, WebM, or MKV. Pause and resume, or reload and select the same file to resume its server session. With the default `.env`, direct-to-storage upload works only for a browser on the Compose network (presigned URLs point at `minio:9000`); from your own browser, choose **Through StreamForge API** on `/upload`.
 - Watch processing status, open the ready video, choose Auto or a specific rendition, upload SRT/WebVTT subtitles, and copy a signed embed.
 - Configure `WEBHOOK_ALLOWED_HOSTS` with your exact HTTPS receiver hostname before adding a webhook.
 
@@ -76,15 +76,18 @@ npm test
 npm run test:media
 npm run build
 docker compose run --rm integration
+docker compose run --rm e2e        # browser acceptance suite, real stack
 ```
 
-`test:integration` exercises real PostgreSQL/Redis/MinIO/API/workers: registration, verified-account gating, workspace creation, integrity rejection, resumed/idempotent upload, HLS segments, subtitles, analytics, scoped keys and refresh-token reuse. Its verification fixture marks its generated user verified after checking the gate; browser/email-link E2E is still separate work.
+`test:integration` exercises real PostgreSQL/Redis/MinIO/API/workers: registration, verification through the emailed Mailpit link, workspace creation, integrity rejection, resumed/idempotent upload, HLS segments, subtitles, analytics, scoped keys and refresh-token reuse.
+
+The browser acceptance suite (`tests/e2e/`, Playwright in a container on the Compose network) drives a real browser through registration → emailed verification → login → workspace → direct multipart upload → page reload mid-upload → resume → FFmpeg processing → signed HLS playback, plus workspace isolation, playback-token scope and expiry, storage CORS and an axe-core accessibility baseline. Nothing in that journey is mocked, and it never writes to the database. Both suites run in the required `stack` CI check. Reports, traces and axe results are written to `e2e-results/` (`docker cp streamforge-e2e:/app/e2e-results .` when run with `--name streamforge-e2e`). See [status](docs/status.md#browser-acceptance-suite) for exactly what is and isn't covered.
 
 Migrations are ordered, transactional SQL with a PostgreSQL advisory lock and applied-version table. Repeat `docker compose run --rm migrate` safely. Do not modify an already-applied migration; add a new one.
 
 ## Documentation
 
-[Architecture](docs/architecture.md) · [Media pipeline](docs/media-pipeline.md) · [Uploads](docs/upload-system.md) · [Storage](docs/storage.md) · [HLS](docs/hls.md) · [Security](docs/security.md) · [API](docs/api.md) · [Webhooks](docs/webhooks.md) · [Deployment](docs/deployment.md) · [Scaling](docs/scaling.md) · [Status](docs/status.md)
+[Architecture](docs/architecture.md) · [Media pipeline](docs/media-pipeline.md) · [Uploads](docs/upload-system.md) · [Storage](docs/storage.md) · [HLS](docs/hls.md) · [Security](docs/security.md) · [API](docs/api.md) · [Webhooks](docs/webhooks.md) · [Deployment](docs/deployment.md) · [Scaling](docs/scaling.md) · [Status](docs/status.md) · [Glossary](docs/GLOSSARY.md) · [Decision records](docs/adr/README.md)
 
 ## Portfolio roadmap
 

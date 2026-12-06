@@ -24,15 +24,15 @@ This roadmap applies to this repository and follows the shared Null Catchers por
 
 The [upload guide](docs/upload-system.md) and [feature status](docs/status.md) document direct upload and file size and hash checks.
 
-1. [ ] Use a generated video, disconnect after the first part uploads, and resume in the same browser. Match the original size and hash.
-2. [ ] Check CORS and ETag in the test store. Wait for readiness and verify playback starts and shows the right duration.
-3. [ ] Record the run with browser, storage target, and SHA. Document whether target-provider verification has run.
+1. [x] Use a generated video, disconnect after the first part uploads, and resume in the same browser. Match the original size and hash. *(Automated: `tests/e2e/journey.spec.ts`, Chromium, development MinIO.)*
+2. [x] Check CORS and ETag in the test store. Wait for readiness and verify playback starts and shows the right duration. *(Automated against development MinIO; S3/R2 not verified.)*
+3. [ ] Record the run with browser, storage target, and SHA. Document whether target-provider verification has run. *(CI records Chromium 1.65.2 + MinIO per commit in the `stack` check and the `e2e-results` artifact; a 60–120 s recording and provider verification are still open.)*
 
 ## Portfolio acceptance checklist
 
 - [ ] Another person can reproduce the primary workflow from a clean checkout using the README and test credentials or fixtures.
 - [ ] The demo tells one complete story with a defined user, problem, and saved result.
-- [ ] Tests cover the main flow, an important failure, and access boundaries when multiple accounts are involved.
+- [x] Tests cover the main flow, an important failure, and access boundaries when multiple accounts are involved. *(Browser suite: full journey, interrupted upload, cross-account isolation, playback-token rejection.)*
 - [ ] Demo data is labeled synthetic and reproducible. Review screenshots and recordings for secrets and customer data.
 - [ ] Include four to six real screenshots where appropriate, a 60–120 second recording, and working links. Identify the revision used for capture.
 - [ ] The README describes implemented capabilities, setup, architecture, limits, tests, and the demo.
@@ -41,6 +41,19 @@ The [upload guide](docs/upload-system.md) and [feature status](docs/status.md) d
 - [ ] Licensing and contributor attribution are settled before distribution. Choose the license for each repository individually.
 
 A hosted demo is optional. Code execution, server administration, and secret management can be demonstrated through a recording and a reproducible isolated environment. Keep public demo access scoped to the activities it needs.
+
+## Status update (December 2026)
+
+Branch `claude/streamforge-browser-e2e` adds the browser acceptance suite to the required `stack` check and fixes the defects it found on `main`:
+
+- The dashboard returned 502 through Caddy: the web container inherited `PORT=4000` from `.env`.
+- No page hydrated: the nonce CSP blocked every prerendered Next.js script.
+- Every browser upload failed: the CSP blocked the WebAssembly SHA-256 hasher.
+- Direct upload was blocked by `connect-src`, and on plain HTTP `upgrade-insecure-requests` rewrote storage URLs to HTTPS.
+- Development MinIO reflected any origin for CORS.
+- Contrast and missing-label accessibility failures.
+
+Still open: S3/R2 provider verification, an external HTTPS webhook receiver, a recording, screenshots, reproduction by another person, and licensing.
 
 ## Implementation and follow-up
 
