@@ -970,7 +970,7 @@ test(
       const deletion = await request(`/api/v1/workspaces/${disposable.id}`, "DELETE", {
         confirmation: "Disposable workspace",
       });
-      assert.equal(deletion.status, 200, JSON.stringify(deletion.body));
+      assert.equal(deletion.status, 202, JSON.stringify(deletion.body));
       assert.equal((await request(`/api/v1/workspaces/${disposable.id}/usage`)).status, 404);
       const restored = await request(`/api/v1/workspaces/${disposable.id}/restore`, "POST", {});
       assert.equal(restored.status, 200, JSON.stringify(restored.body));

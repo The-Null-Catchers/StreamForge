@@ -42,7 +42,7 @@ test.afterAll(async () => {
   ] as const) {
     if (!token || !id) continue;
     const deleted = await api(`/workspaces/${id}`, { token, method: "DELETE", body: { confirmation: name } });
-    expect(deleted.status, `cleanup: delete workspace ${name}`).toBe(200);
+    expect(deleted.status, `cleanup: delete workspace ${name}`).toBe(202);
   }
   await closeDb();
 });
