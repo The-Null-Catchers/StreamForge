@@ -16,7 +16,8 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: 0,
-  timeout: 60_000,
+  // slowMo in recording mode stretches each test.
+  timeout: process.env.E2E_RECORD && !process.env.CI ? 180_000 : 60_000,
   expect: { timeout: 15_000 },
   reporter: [
     ["list"],
@@ -30,7 +31,14 @@ export default defineConfig({
     // uploaded as a public artifact; keep them for local debugging.
     trace: process.env.CI ? "off" : "retain-on-failure",
     screenshot: "only-on-failure",
-    video: "off",
+    // E2E_RECORD=1 records each test for the portfolio walkthrough. Never set it in
+    // CI: a video cannot be scanned for tokens, so it must be reviewed by a person.
+    video:
+      process.env.E2E_RECORD && !process.env.CI
+        ? { mode: "on", size: { width: 1280, height: 720 } }
+        : "off",
+    launchOptions:
+      process.env.E2E_RECORD && !process.env.CI ? { slowMo: 250 } : {},
     actionTimeout: 15_000,
     navigationTimeout: 30_000,
   },

@@ -51,6 +51,17 @@ Remaining limits of this coverage:
 - axe reports two items for manual review: contrast over the sign-in gradient, and `video-caption` (captions exist only when a user uploads subtitles). Screen-reader and keyboard-only walkthroughs have not been performed.
 - A developer's browser on the host cannot resolve `minio:9000`, so direct upload works only for browsers on the Compose network with the default `.env` ([ADR 0001](adr/0001-browser-acceptance-inside-the-compose-network.md)). The proxy path works from the host.
 
+## Recorded run — 2026-12-17
+
+[`evidence/streamforge-acceptance-run.mp4`](evidence/streamforge-acceptance-run.mp4) (73 s) records the browser parts of the suite above, with title cards stating what each section checks.
+
+- Commit: `9ad4976040e59efe5689188159f2ac8f0ee0526b` (`main`). Result: 12 of 12 checks passed.
+- Browser: Chromium 159.0.8154.6 through Playwright 1.65.2, 1280×720, `slowMo` 250 ms so the steps are visible.
+- Storage target: development MinIO (`RELEASE.2025-10-15T17-29-55Z`) in the local Docker Compose stack. **Target-provider verification (AWS S3, Cloudflare R2) has not been run.**
+- How it was made: `E2E_RECORD=1` turns on Playwright video and `slowMo` (never in CI). The suite ran from the host against the Compose stack under rootless Podman, with temporary TCP forwarders for MinIO and PostgreSQL and a Chromium host-resolver rule mapping `minio:9000` to the forwarder, instead of the `e2e` container. The per-test videos were joined with FFmpeg; tests with no browser steps (worker processing, token contract, revocation, storage CORS) are named on the cards but not shown.
+- Review: every clip was checked frame by frame before publishing. It shows only synthetic `example.test` accounts, masked passwords and the generated test video; no tokens, signed URLs or email links. Playwright videos do not include the address bar.
+- Known issue seen in the recording: the sign-in form shows the raw API error code `EMAIL_NOT_VERIFIED`. API errors use their code as the message throughout, so user-facing wording is a separate task.
+
 ## External release gates still open
 
 - **Webhooks:** delivery to a real, externally reachable HTTPS receiver has not been tested. The worker only delivers to allowlisted public HTTPS hosts with DNS pinning and TLS verification, so a local HTTP receiver cannot prove it, and weakening those checks for tests was rejected.
