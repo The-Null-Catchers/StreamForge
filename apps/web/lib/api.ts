@@ -1,3 +1,5 @@
+import { readableError } from "./errors";
+
 let refreshing: Promise<void> | null = null;
 export function session() {
   return typeof window === "undefined"
@@ -47,8 +49,12 @@ export async function api<T = any>(
     await refreshing;
     return api<T>(path, init, false);
   }
+  if (!r.ok) {
+    // Proxies can answer with HTML (e.g. 502), so the error body may not be JSON.
+    const failed = await r.json().catch(() => ({}));
+    throw Error(readableError(r.status, failed.error));
+  }
   const body = await r.json();
-  if (!r.ok) throw Error(body.error?.message ?? "Request failed");
   return body as T;
 }
 export const post = (path: string, body: unknown) =>
