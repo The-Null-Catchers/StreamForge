@@ -26,7 +26,7 @@ The [upload guide](docs/upload-system.md) and [feature status](docs/status.md) d
 
 1. [x] Use a generated video, disconnect after the first part uploads, and resume in the same browser. Match the original size and hash. *(Automated: `tests/e2e/journey.spec.ts`, Chromium, development MinIO.)*
 2. [x] Check CORS and ETag in the test store. Wait for readiness and verify playback starts and shows the right duration. *(Automated against development MinIO; S3/R2 not verified.)*
-3. [ ] Record the run with browser, storage target, and SHA. Document whether target-provider verification has run. *(CI records Chromium 1.65.2 + MinIO per commit in the `stack` check and the `e2e-results` artifact; a 60–120 s recording and provider verification are still open.)*
+3. [x] Record the run with browser, storage target, and SHA. Document whether target-provider verification has run. *(A reviewed 73 s [recording](docs/evidence/streamforge-acceptance-run.mp4) of commit `9ad4976` on Chromium 159 and development MinIO, described in [feature status](docs/status.md#recorded-run--2026-12-17). Target-provider verification against S3/R2 has **not** run; that remains a release gate.)*
 
 ## Portfolio acceptance checklist
 
