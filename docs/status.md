@@ -33,7 +33,7 @@ This document distinguishes code that performs real work from design groundwork 
 
 | Test | What it proves |
 | --- | --- |
-| Registration and verification | UI registration; login refused with `EMAIL_NOT_VERIFIED`; the real email is read from Mailpit and its link opened in the browser; the link is single-use; login and workspace creation succeed |
+| Registration and verification | UI registration; login refused with a readable verify-your-email message (API code `EMAIL_NOT_VERIFIED`); the real email is read from Mailpit and its link opened in the browser; the link is single-use; login and workspace creation succeed |
 | Direct multipart upload with interruption | 21 MB synthetic video (three 8 MiB parts) uploaded from `/upload` through presigned MinIO URLs. After part 1 is stored the page is reloaded while part 2 is in flight; the same file is reselected and the upload resumes. Each part is uploaded exactly once (browser network log), the browser-read ETag matches MinIO `ListParts`, the resume manifest is removed, the multipart upload is closed, and the stored object's size and SHA-256 equal the source |
 | Proxy upload | The API relay path still completes in the browser without contacting storage |
 | Real processing | Status moves forward only (`queued` → … → `ready`); the worker's whole-file SHA-256 check passed (`uploads.status = complete`); probe, transcode, thumbnail and packaging jobs completed; metadata is 1280×720 and 12 s; every rendition reached 100% |
@@ -60,7 +60,7 @@ Remaining limits of this coverage:
 - Storage target: development MinIO (`RELEASE.2025-10-15T17-29-55Z`) in the local Docker Compose stack. **Target-provider verification (AWS S3, Cloudflare R2) has not been run.**
 - How it was made: `E2E_RECORD=1` turns on Playwright video and `slowMo` (never in CI). The suite ran from the host against the Compose stack under rootless Podman, with temporary TCP forwarders for MinIO and PostgreSQL and a Chromium host-resolver rule mapping `minio:9000` to the forwarder, instead of the `e2e` container. The per-test videos were joined with FFmpeg; tests with no browser steps (worker processing, token contract, revocation, storage CORS) are named on the cards but not shown.
 - Review: every clip was checked frame by frame before publishing. It shows only synthetic `example.test` accounts, masked passwords and the generated test video; no tokens, signed URLs or email links. Playwright videos do not include the address bar.
-- Known issue seen in the recording: the sign-in form shows the raw API error code `EMAIL_NOT_VERIFIED`. API errors use their code as the message throughout, so user-facing wording is a separate task.
+- Known issue seen in the recording, since fixed: the sign-in form showed the raw API error code `EMAIL_NOT_VERIFIED`. The dashboard now maps every API error code to a sentence (`apps/web/lib/errors.ts`); `tests/web-error-messages.test.ts` fails if the API gains a code without one.
 
 ## External release gates still open
 
