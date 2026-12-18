@@ -35,8 +35,8 @@ The [upload guide](docs/upload-system.md) and [feature status](docs/status.md) d
 - [x] Tests cover the main flow, an important failure, and access boundaries when multiple accounts are involved. *(Browser suite: full journey, interrupted upload, cross-account isolation, playback-token rejection.)*
 - [ ] Demo data is labeled synthetic and reproducible. Review screenshots and recordings for secrets and customer data.
 - [ ] Include four to six real screenshots where appropriate, a 60–120 second recording, and working links. Identify the revision used for capture.
-- [ ] The README describes implemented capabilities, setup, architecture, limits, tests, and the demo.
-- [ ] A short case study explains two engineering decisions, a considered alternative, and how the system handles an actual failure.
+- [x] The README describes implemented capabilities, setup, architecture, limits, tests, and the demo.
+- [x] A short case study explains two engineering decisions, a considered alternative, and how the system handles an actual failure. *(See the [case study](docs/case-study.md): the outbox and direct uploads, each with the alternative, and an upload interrupted by a page reload.)*
 - [ ] Release evidence records the commit SHA, CI, prerequisites, and limits. Performance data includes workload, hardware, and method.
 - [ ] Licensing and contributor attribution are settled before distribution. Choose the license for each repository individually.
 

@@ -85,9 +85,20 @@ The browser acceptance suite (`tests/e2e/`, Playwright in a container on the Com
 
 Migrations are ordered, transactional SQL with a PostgreSQL advisory lock and applied-version table. Repeat `docker compose run --rm migrate` safely. Do not modify an already-applied migration; add a new one.
 
+## Demo and limits
+
+The [73-second recording](docs/evidence/streamforge-acceptance-run.mp4) shows the browser acceptance suite at commit `9ad4976`: verification email, sign-in, an upload interrupted by a page reload and resumed, processing, signed HLS playback, and another account being refused. It uses only synthetic `example.test` accounts and a generated test video. The [engineering case study](docs/case-study.md) explains two design decisions and how StreamForge handles an interrupted upload.
+
+Known limits, detailed in [status](docs/status.md):
+
+- Browser tests run in Chromium against development MinIO only. AWS S3 and Cloudflare R2 have not been verified.
+- With the default `.env`, direct upload works only from a browser on the Compose network; use the proxy path from your own browser.
+- Webhook delivery to a real external HTTPS receiver has not been tested.
+- The Flutter client is source only, not a tested mobile release.
+
 ## Documentation
 
-[Architecture](docs/architecture.md) · [Media pipeline](docs/media-pipeline.md) · [Uploads](docs/upload-system.md) · [Storage](docs/storage.md) · [HLS](docs/hls.md) · [Security](docs/security.md) · [API](docs/api.md) · [Webhooks](docs/webhooks.md) · [Deployment](docs/deployment.md) · [Scaling](docs/scaling.md) · [Status](docs/status.md) · [Glossary](docs/GLOSSARY.md) · [Decision records](docs/adr/README.md)
+[Case study](docs/case-study.md) · [Architecture](docs/architecture.md) · [Media pipeline](docs/media-pipeline.md) · [Uploads](docs/upload-system.md) · [Storage](docs/storage.md) · [HLS](docs/hls.md) · [Security](docs/security.md) · [API](docs/api.md) · [Webhooks](docs/webhooks.md) · [Deployment](docs/deployment.md) · [Scaling](docs/scaling.md) · [Status](docs/status.md) · [Glossary](docs/GLOSSARY.md) · [Decision records](docs/adr/README.md)
 
 ## Portfolio roadmap
 
